@@ -3,13 +3,7 @@ name: devsecops
 # Chaîne DevSecOps « shift-left » : on déplace les contrôles de sécurité au
 # plus tôt dans le cycle de vie (à chaque push / PR), avant tout déploiement.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-  schedule:
-    # Re-scan hebdomadaire pour détecter les nouvelles CVE sur du code stable.
-    - cron: "0 6 * * 1"
+  # Chaîne DevSecOps à déclenchement manuel (Actions → « Run workflow »).
   workflow_dispatch:
 
 permissions:

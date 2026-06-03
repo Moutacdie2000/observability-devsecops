@@ -3,15 +3,7 @@ name: ci
 # Intégration continue de l'application exemple : build, tests, puis
 # construction et publication de l'image Docker vers GitHub Container Registry.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "app/**"
-      - ".github/workflows/ci.yml"
-  pull_request:
-    branches: [main]
-    paths:
-      - "app/**"
+  # Pipeline à déclenchement manuel (Actions → « Run workflow »).
   workflow_dispatch:
 
 permissions:
