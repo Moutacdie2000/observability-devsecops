@@ -1,0 +1,64 @@
+# Grafana datasource provisioning.
+# Wires the three pillars and enables cross-signal correlation:
+#   - Tempo trace  -> Loki logs  (via trace_id)
+#   - Loki logs    -> Tempo trace (derived field on trace_id)
+#   - Tempo span   -> Prometheus RED metrics (span metrics)
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    uid: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    jsonData:
+      httpMethod: POST
+      manageAlerts: true
+      prometheusType: Prometheus
+      exemplarTraceIdDestinations:
+        - name: trace_id
+          datasourceUid: tempo
+
+  - name: Loki
+    type: loki
+    uid: loki
+    access: proxy
+    url: http://loki:3100
+    jsonData:
+      # Turn the trace_id present in logs into a clickable link to Tempo.
+      derivedFields:
+        - name: trace_id
+          matcherType: label
+          matcherRegex: trace_id
+          datasourceUid: tempo
+          url: "$${__value.raw}"
+          urlDisplayLabel: "Voir la trace"
+
+  - name: Tempo
+    type: tempo
+    uid: tempo
+    access: proxy
+    url: http://tempo:3200
+    jsonData:
+      # Jump from a span to the correlated logs in Loki.
+      tracesToLogsV2:
+        datasourceUid: loki
+        spanStartTimeShift: "-1h"
+        spanEndTimeShift: "1h"
+        filterByTraceID: true
+        tags:
+          - key: service.name
+            value: app_service
+      # Jump from a span to RED metrics in Prometheus.
+      tracesToMetrics:
+        datasourceUid: prometheus
+        queries:
+          - name: "Taux de requêtes (par service)"
+            query: "sum(rate(app_http_requests_total{service=\"$${__span.tags['service.name']}\"}[5m]))"
+      serviceMap:
+        datasourceUid: prometheus
+      nodeGraph:
+        enabled: true
+      tracesToProfiles:
+        customQuery: false
