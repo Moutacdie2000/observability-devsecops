@@ -1,0 +1,96 @@
+# Alerting rules — symptom-based (RED) alerts for the sample application.
+groups:
+  - name: sample-app-availability
+    rules:
+      # Target down: the scrape failed for more than 1 minute.
+      - alert: TargetDown
+        expr: up{job="sample-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: sample-app
+        annotations:
+          summary: "Cible {{ $labels.instance }} injoignable"
+          description: >
+            Prometheus ne parvient plus à scraper {{ $labels.instance }}
+            (job {{ $labels.job }}) depuis plus d'une minute.
+
+  - name: sample-app-errors
+    rules:
+      # High error rate: >5% of requests are 5xx over 5 minutes.
+      - alert: HighErrorRate
+        expr: |
+          (
+            sum(rate(app_http_requests_total{service="sample-app",status_code=~"5.."}[5m]))
+            /
+            sum(rate(app_http_requests_total{service="sample-app"}[5m]))
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+          service: sample-app
+        annotations:
+          summary: "Taux d'erreur 5xx élevé (> 5%)"
+          description: >
+            Le taux d'erreur 5xx est de
+            {{ $value | humanizePercentage }} sur les 5 dernières minutes.
+
+  - name: sample-app-latency
+    rules:
+      # High p99 latency: 99th percentile above 1s over 5 minutes.
+      - alert: HighLatencyP99
+        expr: |
+          histogram_quantile(
+            0.99,
+            sum(rate(app_http_request_duration_seconds_bucket{service="sample-app"}[5m])) by (le)
+          ) > 1
+        for: 5m
+        labels:
+          severity: warning
+          service: sample-app
+        annotations:
+          summary: "Latence p99 élevée (> 1s)"
+          description: >
+            La latence p99 est de {{ $value | humanizeDuration }}
+            sur les 5 dernières minutes.
+
+  - name: slo-burn-rate
+    rules:
+      # Multi-window multi-burn-rate alerts driven by recording rules in
+      # slo.yml. Fast-burn = budget consumed quickly; page immediately.
+      - alert: ErrorBudgetFastBurn
+        expr: |
+          (
+            slo:sample_app_availability:error_budget_burn_rate_1h > 14.4
+            and
+            slo:sample_app_availability:error_budget_burn_rate_5m > 14.4
+          )
+        for: 2m
+        labels:
+          severity: critical
+          service: sample-app
+          slo: availability
+        annotations:
+          summary: "Consommation rapide du budget d'erreur (burn-rate > 14.4x)"
+          description: >
+            À ce rythme, le budget d'erreur mensuel sera épuisé en ~2 jours.
+            Burn-rate 1h = {{ $value | printf "%.1f" }}x.
+
+      # Slow-burn = steady erosion of the budget; ticket, not a page.
+      - alert: ErrorBudgetSlowBurn
+        expr: |
+          (
+            slo:sample_app_availability:error_budget_burn_rate_6h > 6
+            and
+            slo:sample_app_availability:error_budget_burn_rate_30m > 6
+          )
+        for: 15m
+        labels:
+          severity: warning
+          service: sample-app
+          slo: availability
+        annotations:
+          summary: "Érosion lente du budget d'erreur (burn-rate > 6x)"
+          description: >
+            Le budget d'erreur s'érode régulièrement (burn-rate 6h =
+            {{ $value | printf "%.1f" }}x). Investiguer avant escalade.

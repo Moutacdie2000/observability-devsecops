@@ -1,0 +1,116 @@
+# SLO recording rules.
+#
+# SLO target: 99.9% availability (good = non-5xx responses).
+# Error budget = 1 - 0.999 = 0.001 (0.1%).
+#
+# Burn rate = (observed error rate) / (error budget).
+# A burn rate of 1 means the budget is consumed exactly over the SLO window.
+# Multi-window thresholds (14.4x, 6x, ...) follow the Google SRE workbook.
+groups:
+  - name: slo-sample-app-sli
+    interval: 30s
+    rules:
+      # ---- Request rate (total) over multiple windows ----------------- #
+      - record: slo:sample_app:request_rate_5m
+        expr: sum(rate(app_http_requests_total{service="sample-app"}[5m]))
+      - record: slo:sample_app:request_rate_30m
+        expr: sum(rate(app_http_requests_total{service="sample-app"}[30m]))
+      - record: slo:sample_app:request_rate_1h
+        expr: sum(rate(app_http_requests_total{service="sample-app"}[1h]))
+      - record: slo:sample_app:request_rate_6h
+        expr: sum(rate(app_http_requests_total{service="sample-app"}[6h]))
+
+      # ---- Error rate (5xx) over multiple windows --------------------- #
+      - record: slo:sample_app:error_rate_5m
+        expr: sum(rate(app_http_requests_total{service="sample-app",status_code=~"5.."}[5m]))
+      - record: slo:sample_app:error_rate_30m
+        expr: sum(rate(app_http_requests_total{service="sample-app",status_code=~"5.."}[30m]))
+      - record: slo:sample_app:error_rate_1h
+        expr: sum(rate(app_http_requests_total{service="sample-app",status_code=~"5.."}[1h]))
+      - record: slo:sample_app:error_rate_6h
+        expr: sum(rate(app_http_requests_total{service="sample-app",status_code=~"5.."}[6h]))
+
+  - name: slo-sample-app-availability
+    interval: 30s
+    rules:
+      # ---- Availability SLI (ratio of good requests) ------------------ #
+      - record: slo:sample_app_availability:ratio_5m
+        expr: |
+          1 - (
+            slo:sample_app:error_rate_5m
+            /
+            clamp_min(slo:sample_app:request_rate_5m, 1e-9)
+          )
+
+      - record: slo:sample_app_availability:ratio_30d
+        expr: |
+          1 - (
+            sum(rate(app_http_requests_total{service="sample-app",status_code=~"5.."}[30d]))
+            /
+            clamp_min(sum(rate(app_http_requests_total{service="sample-app"}[30d])), 1e-9)
+          )
+
+      # ---- Error-budget burn rate (error_rate / error_budget) --------- #
+      # error_budget = 0.001 (for a 99.9% objective).
+      - record: slo:sample_app_availability:error_budget_burn_rate_5m
+        expr: |
+          (
+            slo:sample_app:error_rate_5m
+            /
+            clamp_min(slo:sample_app:request_rate_5m, 1e-9)
+          ) / 0.001
+
+      - record: slo:sample_app_availability:error_budget_burn_rate_30m
+        expr: |
+          (
+            slo:sample_app:error_rate_30m
+            /
+            clamp_min(slo:sample_app:request_rate_30m, 1e-9)
+          ) / 0.001
+
+      - record: slo:sample_app_availability:error_budget_burn_rate_1h
+        expr: |
+          (
+            slo:sample_app:error_rate_1h
+            /
+            clamp_min(slo:sample_app:request_rate_1h, 1e-9)
+          ) / 0.001
+
+      - record: slo:sample_app_availability:error_budget_burn_rate_6h
+        expr: |
+          (
+            slo:sample_app:error_rate_6h
+            /
+            clamp_min(slo:sample_app:request_rate_6h, 1e-9)
+          ) / 0.001
+
+      # ---- Remaining error budget over 30 days (1 = full, 0 = spent) -- #
+      - record: slo:sample_app_availability:error_budget_remaining_ratio
+        expr: |
+          1 - (
+            (1 - slo:sample_app_availability:ratio_30d) / 0.001
+          )
+
+  - name: slo-sample-app-latency
+    interval: 30s
+    rules:
+      # ---- Latency SLI: fraction of requests served under 300 ms ------ #
+      - record: slo:sample_app_latency:fast_ratio_5m
+        expr: |
+          sum(rate(app_http_request_duration_seconds_bucket{service="sample-app",le="0.25"}[5m]))
+          /
+          clamp_min(sum(rate(app_http_request_duration_seconds_count{service="sample-app"}[5m])), 1e-9)
+
+      - record: slo:sample_app_latency:p99_5m
+        expr: |
+          histogram_quantile(
+            0.99,
+            sum(rate(app_http_request_duration_seconds_bucket{service="sample-app"}[5m])) by (le)
+          )
+
+      - record: slo:sample_app_latency:p50_5m
+        expr: |
+          histogram_quantile(
+            0.50,
+            sum(rate(app_http_request_duration_seconds_bucket{service="sample-app"}[5m])) by (le)
+          )
