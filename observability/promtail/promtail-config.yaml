@@ -1,0 +1,57 @@
+# Promtail — tails Docker container logs and ships them to Loki.
+#
+# The app already emits structured JSON to stdout; Docker captures it under
+# /var/lib/docker/containers/*/*-json.log. Promtail discovers containers via
+# the Docker socket, parses the JSON envelope and the embedded app payload,
+# then forwards labelled streams to Loki.
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+  log_level: info
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: docker
+    docker_sd_configs:
+      - host: unix:///var/run/docker.sock
+        refresh_interval: 5s
+
+    relabel_configs:
+      # Expose the container name as a label (strip the leading slash).
+      - source_labels: ["__meta_docker_container_name"]
+        regex: "/(.*)"
+        target_label: container
+      # Carry the compose service name when present.
+      - source_labels: ["__meta_docker_container_label_com_docker_compose_service"]
+        target_label: service
+      - source_labels: ["__meta_docker_container_log_stream"]
+        target_label: stream
+      - target_label: job
+        replacement: docker
+
+    pipeline_stages:
+      # 1) Docker wraps each line as {"log": "...", "stream": "...", "time": "..."}.
+      - docker: {}
+      # 2) The app payload is itself JSON — extract correlation fields.
+      - json:
+          expressions:
+            level: level
+            app_service: service
+            trace_id: trace_id
+            span_id: span_id
+            msg: message
+      # 3) Promote useful fields to indexed labels (low cardinality only).
+      - labels:
+          level:
+          app_service:
+      # 4) Use the application timestamp when available.
+      - timestamp:
+          source: timestamp
+          format: RFC3339Nano
+          fallback_formats:
+            - RFC3339
