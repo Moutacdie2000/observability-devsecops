@@ -1,0 +1,95 @@
+# Service Level Objectives (SLO) — human-readable definitions.
+#
+# These declarations document the contract; the *enforced* version lives in
+# observability/prometheus/rules/slo.yml (recording rules + burn-rate) and
+# observability/prometheus/rules/alerts.yml (multi-window burn-rate alerts).
+#
+# Format inspired by OpenSLO; kept intentionally simple and readable.
+apiVersion: openslo/v1
+kind: SLOList
+metadata:
+  service: sample-app
+  owner: platform-sre
+  environment: dev
+
+slos:
+  # ----------------------------------------------------------------------- #
+  - kind: SLO
+    metadata:
+      name: availability
+      displayName: "Disponibilité de l'API"
+    spec:
+      description: >
+        Proportion de requêtes HTTP servies sans erreur serveur (5xx).
+        Cible exigeante reflétant un service critique.
+      service: sample-app
+      indicator:
+        type: ratio
+        description: "Requêtes non-5xx / requêtes totales"
+        good:
+          metric: app_http_requests_total
+          filter: 'status_code!~"5.."'
+        total:
+          metric: app_http_requests_total
+      objectives:
+        - displayName: "99,9 % sur 30 jours"
+          target: 0.999
+      timeWindow:
+        - duration: 30d
+          isRolling: true
+      errorBudget:
+        # 0,1 % de 30 jours ≈ 43,2 minutes d'indisponibilité tolérées / mois.
+        budget: 0.001
+        budgetMinutesPer30d: 43.2
+      alerting:
+        burnRatePolicy:
+          - name: fast-burn
+            shortWindow: 5m
+            longWindow: 1h
+            burnRateThreshold: 14.4
+            severity: critical
+            note: "Épuise le budget mensuel en ~2 jours."
+          - name: slow-burn
+            shortWindow: 30m
+            longWindow: 6h
+            burnRateThreshold: 6
+            severity: warning
+            note: "Érosion régulière du budget — investiguer."
+
+  # ----------------------------------------------------------------------- #
+  - kind: SLO
+    metadata:
+      name: latency
+      displayName: "Latence des requêtes"
+    spec:
+      description: >
+        Proportion de requêtes servies sous le seuil de latence cible.
+        Mesurée côté serveur (durée de traitement applicative).
+      service: sample-app
+      indicator:
+        type: latency
+        description: "Requêtes dont la durée < 250 ms / requêtes totales"
+        threshold: 0.250
+        unit: seconds
+        good:
+          metric: app_http_request_duration_seconds_bucket
+          filter: 'le="0.25"'
+        total:
+          metric: app_http_request_duration_seconds_count
+      objectives:
+        - displayName: "95 % des requêtes < 250 ms sur 30 jours"
+          target: 0.95
+      timeWindow:
+        - duration: 30d
+          isRolling: true
+      errorBudget:
+        # 5 % des requêtes peuvent dépasser 250 ms.
+        budget: 0.05
+      alerting:
+        burnRatePolicy:
+          - name: latency-fast-burn
+            shortWindow: 5m
+            longWindow: 1h
+            burnRateThreshold: 14.4
+            severity: warning
+            note: "Dégradation marquée de la latence."
