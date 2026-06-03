@@ -1,4 +1,4 @@
-# ADR 0001 — Stratégie SLI/SLO et budget d'erreur
+# ADR 0001, Stratégie SLI/SLO et budget d'erreur
 
 - **Statut** : Accepté
 - **Date** : 2026-06-03

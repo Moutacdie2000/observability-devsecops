@@ -1,4 +1,4 @@
-# Service Level Objectives (SLO) — human-readable definitions.
+# Service Level Objectives (SLO), human-readable definitions.
 #
 # These declarations document the contract; the *enforced* version lives in
 # observability/prometheus/rules/slo.yml (recording rules + burn-rate) and
@@ -54,7 +54,7 @@ slos:
             longWindow: 6h
             burnRateThreshold: 6
             severity: warning
-            note: "Érosion régulière du budget — investiguer."
+            note: "Érosion régulière du budget, investiguer."
 
   # ----------------------------------------------------------------------- #
   - kind: SLO

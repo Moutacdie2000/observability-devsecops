@@ -1,4 +1,4 @@
-# ADR 0002 — OpenTelemetry Collector comme point de collecte unique
+# ADR 0002, OpenTelemetry Collector comme point de collecte unique
 
 - **Statut** : Accepté
 - **Date** : 2026-06-03
@@ -36,10 +36,10 @@ app --(OTLP)--> [ receivers -> processors -> exporters ] --> Prometheus / Loki /
 
 - **Receivers** : `otlp` (gRPC `:4317` + HTTP `:4318`).
 - **Processors** (ordre important) :
-  - `memory_limiter` **en premier** — applique une contre-pression avant que le
+  - `memory_limiter` **en premier**, applique une contre-pression avant que le
     batching n'accumule de la donnée et ne provoque un OOM ;
-  - `resource` — enrichit chaque signal d'attributs communs ;
-  - `batch` — regroupe les envois pour l'efficacité réseau.
+  - `resource`, enrichit chaque signal d'attributs communs ;
+  - `batch`, regroupe les envois pour l'efficacité réseau.
 - **Exporters** :
   - traces → `otlp/tempo` ;
   - métriques → `prometheus` (exposées sur `:8889`, scrutées par Prometheus) ;
@@ -52,10 +52,10 @@ Configuration : `observability/otel/collector-config.yaml`.
 **Positives**
 
 - **Découplage** : changer de backend (p. ex. Tempo → AWS X-Ray, ou Prometheus
-  → Amazon Managed Prometheus) ne touche pas le code de l'application — seule la
+  → Amazon Managed Prometheus) ne touche pas le code de l'application, seule la
   config du Collector change.
 - **Traitements centralisés** : échantillonnage, filtrage, enrichissement,
-  redaction de données sensibles, agrégation — au même endroit pour tous les
+  redaction de données sensibles, agrégation, au même endroit pour tous les
   services.
 - **Résilience** : `memory_limiter` + `batch` protègent les backends des pics et
   lissent la charge.

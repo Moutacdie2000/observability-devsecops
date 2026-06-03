@@ -1,6 +1,6 @@
 # 🔭 Observabilité & DevSecOps
 
-*Une stack SRE complète — métriques, logs, traces, SLO et alerting — couplée à un pipeline CI/CD durci par cinq scanners de sécurité, le tout lançable en local en une commande.*
+*Une stack SRE complète, métriques, logs, traces, SLO et alerting, couplée à un pipeline CI/CD durci par cinq scanners de sécurité, le tout lançable en local en une commande.*
 
 ![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?logo=prometheus&logoColor=white)
 ![Grafana](https://img.shields.io/badge/Grafana-F46800?logo=grafana&logoColor=white)
@@ -8,7 +8,7 @@
 ![Trivy](https://img.shields.io/badge/Trivy-1904DA?logo=aqua&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
-> **Contexte** — Ce dépôt de démonstration illustre la **culture SRE** (les 3 piliers de l'observabilité + SLO/budget d'erreur + alerting par burn-rate) et la **sécurité automatisée** (« shift-left ») dans la chaîne CI/CD. Il s'adresse à un poste d'ingénieur DevOps / AWS Solutions Architect et privilégie des choix réalistes et transposables en production (notamment sur les services managés AWS).
+> **Contexte**, Ce dépôt de démonstration illustre la **culture SRE** (les 3 piliers de l'observabilité + SLO/budget d'erreur + alerting par burn-rate) et la **sécurité automatisée** (« shift-left ») dans la chaîne CI/CD. Il s'adresse à un poste d'ingénieur DevOps / AWS Solutions Architect et privilégie des choix réalistes et transposables en production (notamment sur les services managés AWS).
 
 ---
 
@@ -179,9 +179,9 @@ arrière-plan, puis affiche les URLs d'accès.
 | Service | URL | Identifiants |
 |---------|-----|--------------|
 | **Grafana** | <http://localhost:3000> | `admin` / `admin` |
-| Prometheus | <http://localhost:9090> | — |
-| Alertmanager | <http://localhost:9093> | — |
-| Application | <http://localhost:8080> | — |
+| Prometheus | <http://localhost:9090> |, |
+| Alertmanager | <http://localhost:9093> |, |
+| Application | <http://localhost:8080> |, |
 
 **Générer de la charge** (pour remplir les dashboards et déclencher des
 alertes) :
@@ -192,7 +192,7 @@ make generate-load LOAD_REQUESTS=2000
 ```
 
 Ouvrez ensuite Grafana → dossier **Observabilité** → dashboards
-*Application — Vue d'ensemble* et *SLO & Budget d'erreur*.
+*Application, Vue d'ensemble* et *SLO & Budget d'erreur*.
 
 Autres cibles utiles :
 
@@ -214,12 +214,12 @@ dans Grafana on saute aux logs correspondants (et inversement via un champ
 dérivé Loki → Tempo). Les exemplars Prometheus relient un point de métrique à sa
 trace.
 
-### OTel Collector — point de collecte unique
+### OTel Collector, point de collecte unique
 
 L'app ne parle qu'**OTLP** vers un seul endpoint. Le Collector applique
 `memory_limiter` (contre-pression, en premier), `resource` (enrichissement) puis
 `batch`, et exporte vers Tempo, Prometheus et Loki. Changer de backend ne touche
-pas le code — voir [ADR 0002](docs/adr/0002-otel-collector.md).
+pas le code, voir [ADR 0002](docs/adr/0002-otel-collector.md).
 
 ### SLO & burn-rate
 
@@ -227,7 +227,7 @@ pas le code — voir [ADR 0002](docs/adr/0002-otel-collector.md).
   sur 30 jours.
 - **Budget d'erreur** : `0,1 %` ≈ **43,2 min/mois** d'indisponibilité tolérées.
 - **Recording rules** (`rules/slo.yml`) calculent SLI, burn-rate par fenêtre et
-  budget restant — voir [ADR 0001](docs/adr/0001-strategie-slo.md).
+  budget restant, voir [ADR 0001](docs/adr/0001-strategie-slo.md).
 
 ### Alerting
 
@@ -242,7 +242,7 @@ les warnings quand un critique est actif, et route par sévérité.
 
 Deux dashboards sont provisionnés automatiquement (dossier **Observabilité**) :
 
-### `Application — Vue d'ensemble` (RED + logs)
+### `Application, Vue d'ensemble` (RED + logs)
 
 - **Rate** : débit par endpoint.
 - **Errors** : taux d'erreur 5xx (stat coloré par seuil) + disponibilité 5 min.
@@ -263,7 +263,7 @@ Deux dashboards sont provisionnés automatiquement (dossier **Observabilité**) 
 Ce projet applique **RED** (*Rate, Errors, Duration*), adaptée aux services
 **orientés requêtes** (vue côté utilisateur). La méthode **USE**
 (*Utilization, Saturation, Errors*) vise plutôt les **ressources** (CPU,
-mémoire, disque) : elle est complémentaire et servirait au diagnostic *cause* —
+mémoire, disque) : elle est complémentaire et servirait au diagnostic *cause*, 
 volontairement laissée hors paging ici (voir [ADR 0001](docs/adr/0001-strategie-slo.md)).
 
 ---
@@ -308,10 +308,10 @@ make down      # arrête la stack ET supprime les volumes (état remis à zéro)
 **Si déployé sur AWS** (transposition production), l'ordre de grandeur des coûts
 provient des services managés équivalents :
 
-- **Amazon Managed Service for Prometheus** — facturé à l'ingestion d'échantillons,
+- **Amazon Managed Service for Prometheus**, facturé à l'ingestion d'échantillons,
   au stockage et aux requêtes.
-- **Amazon Managed Grafana** — facturé par utilisateur actif et par mois.
-- **AWS X-Ray / OpenTelemetry (ADOT)** — facturé aux traces enregistrées/scannées.
+- **Amazon Managed Grafana**, facturé par utilisateur actif et par mois.
+- **AWS X-Ray / OpenTelemetry (ADOT)**, facturé aux traces enregistrées/scannées.
 
 > Bonnes pratiques de maîtrise des coûts : échantillonnage des traces côté
 > Collector, rétention adaptée, agrégation via recording rules, et budgets
@@ -371,7 +371,7 @@ appelle `/error` (HTTP 500), vous observerez :
 
 - Maîtrise des **3 piliers** et de leur **corrélation** (métriques/logs/traces).
 - Définition de **SLI/SLO**, **budget d'erreur** et **alerting par burn-rate**
-  (SRE Workbook) — alertes actionnables, peu bruyantes.
+  (SRE Workbook), alertes actionnables, peu bruyantes.
 - Méthodes **RED / USE** et conception de dashboards orientés décision.
 
 **Compétences DevSecOps**
@@ -386,7 +386,7 @@ appelle `/error` (HTTP 500), vous observerez :
 - Architecture **découplée** via OpenTelemetry, transposable vers **Amazon
   Managed Prometheus**, **Amazon Managed Grafana** et **AWS X-Ray (ADOT)**.
 - Conscience des **coûts** managés et des leviers d'optimisation.
-- Documentation par **ADR** et **diagrammes** — communication d'architecture.
+- Documentation par **ADR** et **diagrammes**, communication d'architecture.
 
 ---
 

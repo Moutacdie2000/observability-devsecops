@@ -1,4 +1,4 @@
-# Alerting rules — symptom-based (RED) alerts for the sample application.
+# Alerting rules, symptom-based (RED) alerts for the sample application.
 groups:
   - name: sample-app-availability
     rules:

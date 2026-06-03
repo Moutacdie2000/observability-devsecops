@@ -67,9 +67,9 @@ flowchart LR
 
 L'application expose des métriques selon la méthode **RED** :
 
-- **R**ate — débit de requêtes (`app_http_requests_total`),
-- **E**rrors — taux d'erreur 5xx (même compteur, filtré par `status_code`),
-- **D**uration — latence (`app_http_request_duration_seconds`, histogramme).
+- **R**ate, débit de requêtes (`app_http_requests_total`),
+- **E**rrors, taux d'erreur 5xx (même compteur, filtré par `status_code`),
+- **D**uration, latence (`app_http_request_duration_seconds`, histogramme).
 
 Ces trois familles suffisent à dériver les SLI de disponibilité et de latence,
 puis les SLO et le budget d'erreur (voir
@@ -79,7 +79,7 @@ puis les SLO et le budget d'erreur (voir
 
 Chaque ligne de log est un objet JSON contenant `level`, `message`, `service`,
 ainsi que `trace_id` / `span_id`. Cette corrélation permet, depuis une trace
-dans Grafana, de sauter directement aux logs de la requête concernée — et
+dans Grafana, de sauter directement aux logs de la requête concernée, et
 inversement (champ dérivé Loki → Tempo).
 
 ### Traces (distribuées)

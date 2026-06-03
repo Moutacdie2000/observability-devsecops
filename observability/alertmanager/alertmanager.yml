@@ -1,4 +1,4 @@
-# Alertmanager — routing and notification.
+# Alertmanager, routing and notification.
 # Receivers use placeholders; replace the Slack webhook / endpoint before use.
 global:
   resolve_timeout: 5m

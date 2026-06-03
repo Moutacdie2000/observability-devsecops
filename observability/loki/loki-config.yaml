@@ -1,4 +1,4 @@
-# Loki — single-binary, filesystem storage. Suitable for local/demo use.
+# Loki, single-binary, filesystem storage. Suitable for local/demo use.
 auth_enabled: false
 
 server:

@@ -24,7 +24,7 @@
       "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
       "id": 100,
       "panels": [],
-      "title": "RED — Rate / Errors / Duration",
+      "title": "RED, Rate / Errors / Duration",
       "type": "row"
     },
     {
@@ -60,7 +60,7 @@
           "refId": "A"
         }
       ],
-      "title": "Rate — Débit par endpoint",
+      "title": "Rate, Débit par endpoint",
       "type": "timeseries"
     },
     {
@@ -101,7 +101,7 @@
           "refId": "A"
         }
       ],
-      "title": "Errors — Taux d'erreur 5xx",
+      "title": "Errors, Taux d'erreur 5xx",
       "type": "stat"
     },
     {
@@ -195,7 +195,7 @@
           "refId": "C"
         }
       ],
-      "title": "Duration — Latence (p50 / p95 / p99)",
+      "title": "Duration, Latence (p50 / p95 / p99)",
       "type": "timeseries"
     },
     {
@@ -272,7 +272,7 @@
           "refId": "A"
         }
       ],
-      "title": "Flux de logs — sample-app",
+      "title": "Flux de logs, sample-app",
       "type": "logs"
     },
     {
@@ -323,7 +323,7 @@
   "time": { "from": "now-1h", "to": "now" },
   "timepicker": {},
   "timezone": "browser",
-  "title": "Application — Vue d'ensemble (RED + Logs)",
+  "title": "Application, Vue d'ensemble (RED + Logs)",
   "uid": "app-overview",
   "version": 1,
   "weekStart": ""

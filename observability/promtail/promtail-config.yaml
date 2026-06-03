@@ -1,4 +1,4 @@
-# Promtail — tails Docker container logs and ships them to Loki.
+# Promtail, tails Docker container logs and ships them to Loki.
 #
 # The app already emits structured JSON to stdout; Docker captures it under
 # /var/lib/docker/containers/*/*-json.log. Promtail discovers containers via
@@ -37,7 +37,7 @@ scrape_configs:
     pipeline_stages:
       # 1) Docker wraps each line as {"log": "...", "stream": "...", "time": "..."}.
       - docker: {}
-      # 2) The app payload is itself JSON — extract correlation fields.
+      # 2) The app payload is itself JSON, extract correlation fields.
       - json:
           expressions:
             level: level

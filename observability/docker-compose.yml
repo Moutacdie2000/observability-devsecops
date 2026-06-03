@@ -44,7 +44,7 @@ services:
     restart: unless-stopped
 
   # ----------------------------------------------------------------------- #
-  # OpenTelemetry Collector — single ingestion point
+  # OpenTelemetry Collector, single ingestion point
   # ----------------------------------------------------------------------- #
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.111.0
@@ -66,7 +66,7 @@ services:
     restart: unless-stopped
 
   # ----------------------------------------------------------------------- #
-  # Prometheus — metrics + rule evaluation
+  # Prometheus, metrics + rule evaluation
   # ----------------------------------------------------------------------- #
   prometheus:
     image: prom/prometheus:v2.54.1
@@ -87,7 +87,7 @@ services:
     restart: unless-stopped
 
   # ----------------------------------------------------------------------- #
-  # Loki — logs
+  # Loki, logs
   # ----------------------------------------------------------------------- #
   loki:
     image: grafana/loki:3.2.0
@@ -102,7 +102,7 @@ services:
     restart: unless-stopped
 
   # ----------------------------------------------------------------------- #
-  # Promtail — ships Docker logs to Loki
+  # Promtail, ships Docker logs to Loki
   # ----------------------------------------------------------------------- #
   promtail:
     image: grafana/promtail:3.2.0
@@ -119,7 +119,7 @@ services:
     restart: unless-stopped
 
   # ----------------------------------------------------------------------- #
-  # Tempo — traces
+  # Tempo, traces
   # ----------------------------------------------------------------------- #
   tempo:
     image: grafana/tempo:2.6.0
@@ -137,7 +137,7 @@ services:
     restart: unless-stopped
 
   # ----------------------------------------------------------------------- #
-  # Alertmanager — alert routing
+  # Alertmanager, alert routing
   # ----------------------------------------------------------------------- #
   alertmanager:
     image: prom/alertmanager:v0.27.0
@@ -154,7 +154,7 @@ services:
     restart: unless-stopped
 
   # ----------------------------------------------------------------------- #
-  # Grafana — visualisation (datasources + dashboards provisioned)
+  # Grafana, visualisation (datasources + dashboards provisioned)
   # ----------------------------------------------------------------------- #
   grafana:
     image: grafana/grafana:11.2.0

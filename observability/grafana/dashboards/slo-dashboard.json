@@ -24,7 +24,7 @@
       "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
       "id": 200,
       "panels": [],
-      "title": "SLO — Disponibilité (objectif 99,9 %)",
+      "title": "SLO, Disponibilité (objectif 99,9 %)",
       "type": "row"
     },
     {
@@ -243,7 +243,7 @@
       "gridPos": { "h": 1, "w": 24, "x": 0, "y": 19 },
       "id": 202,
       "panels": [],
-      "title": "SLO — Latence",
+      "title": "SLO, Latence",
       "type": "row"
     },
     {

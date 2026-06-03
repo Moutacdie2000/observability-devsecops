@@ -1,4 +1,4 @@
-# OpenTelemetry Collector — single ingestion point for the three pillars.
+# OpenTelemetry Collector, single ingestion point for the three pillars.
 #
 # Flow:
 #   app (OTLP/gRPC :4317) --> receivers --> processors --> exporters
@@ -58,7 +58,7 @@ exporters:
     tls:
       insecure: true
 
-  # Debug exporter (verbose) — useful when tailing collector logs locally.
+  # Debug exporter (verbose), useful when tailing collector logs locally.
   debug:
     verbosity: normal
 

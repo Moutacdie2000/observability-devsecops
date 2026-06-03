@@ -1,4 +1,4 @@
-# Tempo — single-binary trace backend with local filesystem storage.
+# Tempo, single-binary trace backend with local filesystem storage.
 # Receives spans over OTLP (from the OTel Collector) and serves them to
 # Grafana for trace exploration and trace-to-logs correlation.
 server:
@@ -24,7 +24,7 @@ compactor:
     block_retention: 48h
 
 # Generate service-graph and span (RED) metrics from traces and remote-write
-# them to Prometheus — enables the "Service Graph" feature in Grafana.
+# them to Prometheus, enables the "Service Graph" feature in Grafana.
 metrics_generator:
   registry:
     external_labels:

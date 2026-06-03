@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   # ----------------------------------------------------------------------- #
-  # 1) Secrets — détecte les secrets commités (clés, tokens, mots de passe)
+  # 1) Secrets, détecte les secrets commités (clés, tokens, mots de passe)
   # ----------------------------------------------------------------------- #
   gitleaks:
     name: Secrets (gitleaks)
@@ -36,7 +36,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   # ----------------------------------------------------------------------- #
-  # 2) IaC — analyse statique de l'infrastructure Terraform
+  # 2) IaC, analyse statique de l'infrastructure Terraform
   # ----------------------------------------------------------------------- #
   iac-tfsec:
     name: IaC (tfsec)
@@ -84,7 +84,7 @@ jobs:
           category: checkov
 
   # ----------------------------------------------------------------------- #
-  # 3) Trivy — vulnérabilités du filesystem (dépendances) + image Docker
+  # 3) Trivy, vulnérabilités du filesystem (dépendances) + image Docker
   # ----------------------------------------------------------------------- #
   trivy-fs:
     name: Trivy (filesystem)
@@ -138,7 +138,7 @@ jobs:
           category: trivy-image
 
   # ----------------------------------------------------------------------- #
-  # 4) SAST — analyse statique du code applicatif (Semgrep)
+  # 4) SAST, analyse statique du code applicatif (Semgrep)
   # ----------------------------------------------------------------------- #
   semgrep:
     name: SAST (Semgrep)

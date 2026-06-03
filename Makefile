@@ -1,4 +1,4 @@
-# Makefile — pilote la stack d'observabilité et les scans de sécurité.
+# Makefile, pilote la stack d'observabilité et les scans de sécurité.
 # Usage : `make <cible>`. `make help` liste les cibles disponibles.
 
 COMPOSE_DIR := observability
@@ -55,27 +55,27 @@ generate-load: ## Génère du trafic vers /work et /error (LOAD_REQUESTS=500)
 	echo "Charge terminée : $(LOAD_REQUESTS) appels /work + ~$$(( LOAD_REQUESTS / 10 )) appels /error."
 
 # --------------------------------------------------------------------------- #
-# Sécurité (DevSecOps) — réplique localement les scans de la CI.
+# Sécurité (DevSecOps), réplique localement les scans de la CI.
 # Chaque cible utilise l'image officielle de l'outil via Docker (aucune
 # installation requise).
 # --------------------------------------------------------------------------- #
 security-scan: scan-secrets scan-iac scan-image scan-sast ## Lance tous les scans de sécurité
 
-scan-secrets: ## gitleaks — détection de secrets
+scan-secrets: ## gitleaks, détection de secrets
 	docker run --rm -v "$(PWD):/repo" zricethezav/gitleaks:latest \
 		detect --source=/repo --no-banner --verbose
 
-scan-iac: ## Checkov — analyse statique de l'IaC
+scan-iac: ## Checkov, analyse statique de l'IaC
 	docker run --rm -v "$(PWD):/repo" bridgecrew/checkov:latest \
 		-d /repo --framework terraform,dockerfile,github_actions --compact --quiet
 
-scan-image: ## Trivy — vulnérabilités de l'image applicative
+scan-image: ## Trivy, vulnérabilités de l'image applicative
 	$(COMPOSE) build sample-app
 	docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
 		aquasec/trivy:latest image --severity HIGH,CRITICAL --ignore-unfixed \
 		observability-demo/sample-app:latest
 
-scan-sast: ## Semgrep — analyse statique du code (SAST)
+scan-sast: ## Semgrep, analyse statique du code (SAST)
 	docker run --rm -v "$(PWD):/src" semgrep/semgrep:latest \
 		semgrep scan --config=p/default --config=p/security-audit --error
 
