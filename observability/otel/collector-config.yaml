@@ -1,0 +1,93 @@
+# OpenTelemetry Collector — single ingestion point for the three pillars.
+#
+# Flow:
+#   app (OTLP/gRPC :4317) --> receivers --> processors --> exporters
+#     - traces  -> Tempo (OTLP)
+#     - metrics -> Prometheus (scraped on :8889)
+#     - logs    -> Loki (OTLP HTTP)
+#
+# The collector decouples the application from backend-specific protocols:
+# the app only speaks OTLP, the collector fans out to each store.
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  # memory_limiter MUST be the first processor so back-pressure is applied
+  # before batching accumulates data and the collector OOMs.
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 256
+    spike_limit_mib: 64
+
+  batch:
+    timeout: 5s
+    send_batch_size: 1024
+    send_batch_max_size: 2048
+
+  # Attach environment metadata to every signal for consistent labelling.
+  resource:
+    attributes:
+      - key: collector.name
+        value: otel-collector
+        action: insert
+
+exporters:
+  # Traces -> Tempo via OTLP/gRPC.
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+
+  # Metrics -> exposed in Prometheus format; Prometheus scrapes :8889.
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    send_timestamps: true
+    metric_expiration: 5m
+    resource_to_telemetry_conversion:
+      enabled: true
+
+  # Logs -> Loki via the native OTLP endpoint.
+  otlphttp/loki:
+    endpoint: http://loki:3100/otlp
+    tls:
+      insecure: true
+
+  # Debug exporter (verbose) — useful when tailing collector logs locally.
+  debug:
+    verbosity: normal
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+  pprof:
+    endpoint: 0.0.0.0:1777
+  zpages:
+    endpoint: 0.0.0.0:55679
+
+service:
+  extensions: [health_check, pprof, zpages]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, batch]
+      exporters: [otlp/tempo, debug]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, batch]
+      exporters: [prometheus]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, batch]
+      exporters: [otlphttp/loki, debug]
+  telemetry:
+    logs:
+      level: info
+    metrics:
+      level: detailed
+      address: 0.0.0.0:8888
